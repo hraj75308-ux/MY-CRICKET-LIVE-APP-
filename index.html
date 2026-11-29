@@ -4,130 +4,194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cricket Live Hub</title>
+<title>Cricket Super App</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090e18;color:white;
- font-family:Arial,sans-serif
-}
-header{
- background:#111c30;padding:20px;
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap
-}
-.logo{font-size:25px;font-weight:bold;color:#16d98b}
-nav{padding:15px;background:#152238}
-nav button{
- background:transparent;color:white;border:0;
- padding:10px 15px;cursor:pointer;font-size:15px
-}
-nav button:hover{color:#16d98b}
-.container{max-width:1000px;margin:auto;padding:20px}
-h2{color:#16d98b}
-.card{
- background:#17243a;padding:20px;
- border-radius:12px;margin:18px 0
-}
-.live{color:#ff4545;font-weight:bold}
-.score{
- display:flex;justify-content:space-around;
- text-align:center;gap:10px;flex-wrap:wrap;
- font-size:19px
-}
-.video{
- background:#000;border-radius:12px;
- min-height:280px;display:flex;
- justify-content:center;align-items:center;
- text-align:center;padding:20px
-}
-.video p{color:#aaa}
-.match{border-left:4px solid #16d98b}
-footer{text-align:center;padding:25px;color:#888}
+body{margin:0;background:#080e1b;color:white;font-family:Arial,sans-serif}
+header{background:#111c30;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.logo{font-size:24px;font-weight:bold;color:#20e69a}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+.login{background:#20e69a;color:#06130e}
+nav{display:flex;gap:8px;overflow-x:auto;padding:13px 5%;background:#15233a}
+nav button{background:transparent;color:white;white-space:nowrap}
+nav button.active,nav button:hover{background:#20e69a;color:#07150f}
+.container{max-width:1100px;margin:auto;padding:22px}
+.hero{background:linear-gradient(120deg,#073e37,#152c51);padding:35px 25px;border-radius:17px;margin-bottom:25px}
+.hero h1{font-size:34px;margin:10px 0}
+.green{color:#20e69a}
+.section-title{margin-top:30px;color:#20e69a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:17px}
+.card{background:#15233a;border:1px solid #263b58;border-radius:13px;padding:19px;margin:12px 0}
+.match-top{display:flex;justify-content:space-between;align-items:center}
+.live{color:#ff5050;font-weight:bold}
+.teams{display:flex;justify-content:space-around;text-align:center;align-items:center;margin:25px 0}
+.team{font-size:22px;font-weight:bold}
+.score{font-size:25px;color:#20e69a;font-weight:bold}
+.muted{color:#a8b4c7;font-size:14px}
+.action{background:#20e69a;color:#07150f;margin-top:10px}
+.secondary{background:#263b58;color:white}
+.video{background:#000;min-height:280px;border-radius:13px;display:flex;justify-content:center;align-items:center;text-align:center;padding:20px}
+.video button{background:#20e69a}
+input{background:#172943;border:1px solid #38516e;color:white;padding:13px;border-radius:8px;width:100%;margin:8px 0}
+.page{display:none}
+.page.active{display:block}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{padding:12px;border-bottom:1px solid #35445c;text-align:left}
+footer{text-align:center;padding:30px;color:#8997aa}
+.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#172943;padding:25px;border-radius:15px;width:100%;max-width:400px}
+.close{float:right;background:#263b58;color:white}
+@media(max-width:600px){.hero h1{font-size:26px}.container{padding:15px}header{padding:15px}}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">🏏 CRICKET LIVE HUB</div>
- <div>CRICKET • LIVE • SCORES</div>
+ <div class="logo">🏏 CRICKET SUPER APP</div>
+ <button class="login" onclick="openLogin()">Login / Signup</button>
 </header>
 
 <nav>
- <button onclick="show('all')">All Matches</button>
- <button onclick="show('live')">🔴 Live</button>
- <button onclick="show('upcoming')">Upcoming</button>
- <button onclick="show('results')">Results</button>
+ <button class="active" onclick="showPage('home',this)">🏠 Home</button>
+ <button onclick="showPage('live',this)">🔴 Live Match</button>
+ <button onclick="showPage('score',this)">📊 Scorecard</button>
+ <button onclick="showPage('schedule',this)">📅 Schedule</button>
+ <button onclick="showPage('favorites',this)">❤️ Favorites</button>
 </nav>
 
 <div class="container">
 
-<h2>Welcome to Cricket Live Hub</h2>
-<p>Your Cricket World in One Place!</p>
+<section id="home" class="page active">
+ <div class="hero">
+  <h3 class="green">WELCOME TO CRICKET WORLD</h3>
+  <h1>Every Match. Every Moment.</h1>
+  <p>Live cricket information, scores and match updates in one place.</p>
+  <button class="action" onclick="showPage('live',document.querySelectorAll('nav button')[1])">Explore Matches</button>
+ </div>
 
-<div class="card">
- <h2>🔴 LIVE MATCH</h2>
- <div class="score">
-  <div>
-   <h3>IND 🇮🇳</h3>
-   <h2>156/4</h2>
-   <p>18 Overs</p>
+ <h2 class="section-title">🔴 Featured Match</h2>
+ <div class="card">
+  <div class="match-top"><span class="live">● LIVE DEMO</span><span class="muted">International Cricket</span></div>
+  <div class="teams">
+   <div><div class="team">🇮🇳 IND</div><div class="score">156/4</div><small>18 Overs</small></div>
+   <b>VS</b>
+   <div><div class="team">🇦🇺 AUS</div><div class="score">Yet to bat</div><small>2nd innings</small></div>
   </div>
-  <h2>VS</h2>
-  <div>
-   <h3>AUS 🇦🇺</h3>
-   <h2>Yet to bat</h2>
+  <p class="muted">Sample score only. Not a real live match.</p>
+  <button class="action" onclick="showPage('live',document.querySelectorAll('nav button')[1])">View Match</button>
+ </div>
+
+ <h2 class="section-title">🏆 Cricket Features</h2>
+ <div class="cards">
+  <div class="card">🔴 <h3>Live Matches</h3><p class="muted">Match information and streaming area.</p></div>
+  <div class="card">📊 <h3>Live Scores</h3><p class="muted">Runs, wickets and overs.</p></div>
+  <div class="card">📅 <h3>Schedule</h3><p class="muted">Upcoming match information.</p></div>
+  <div class="card">❤️ <h3>Favorite Teams</h3><p class="muted">Save your favorite teams.</p></div>
+ </div>
+</section>
+
+<section id="live" class="page">
+ <h2 class="section-title">🔴 Live Match Center</h2>
+ <div class="card">
+  <div class="video">
+   <div>
+    <h2>🏏 MATCH VIDEO PLAYER</h2>
+    <p class="muted">Authorized live stream will appear here.</p>
+    <p class="muted">Streaming provider connection required.</p>
+   </div>
   </div>
  </div>
- <p style="text-align:center;color:#aaa">
- Demo Score — Not a real-time score
- </p>
-</div>
-
-<h2>🎥 Live Match Video</h2>
-<div class="video">
- <div>
-  <h2>🏏 LIVE VIDEO PLAYER</h2>
-  <p>Official authorized match stream will appear here.</p>
-  <p>Stream setup required.</p>
+ <div class="card">
+  <h2>🇮🇳 India vs Australia 🇦🇺</h2>
+  <div class="teams">
+   <div><div class="team">IND</div><div class="score">156/4</div></div>
+   <b>VS</b>
+   <div><div class="team">AUS</div><div class="score">--</div></div>
+  </div>
+  <p class="muted">Demo scoreboard — sample data, not real-time.</p>
  </div>
+</section>
+
+<section id="score" class="page">
+ <h2 class="section-title">📊 Match Scorecard</h2>
+ <div class="card">
+  <h3>India Batting (Demo)</h3>
+  <table>
+   <tr><th>Player</th><th>Runs</th><th>Balls</th></tr>
+   <tr><td>Player 1</td><td>65</td><td>42</td></tr>
+   <tr><td>Player 2</td><td>38</td><td>25</td></tr>
+   <tr><td>Player 3</td><td>21</td><td>15</td></tr>
+   <tr><td>Other batters</td><td>32</td><td>26</td></tr>
+  </table>
+  <p class="muted">Illustrative scorecard, not an actual match.</p>
+ </div>
+</section>
+
+<section id="schedule" class="page">
+ <h2 class="section-title">📅 Match Schedule</h2>
+ <input id="search" placeholder="🔍 Search team or match..." oninput="searchMatches()">
+ <div id="matchList">
+  <div class="card match-item"><h3>🇮🇳 India vs Australia 🇦🇺</h3><p class="muted">Sample fixture</p></div>
+  <div class="card match-item"><h3>🏴 England vs Pakistan 🇵🇰</h3><p class="muted">Sample fixture</p></div>
+  <div class="card match-item"><h3>🇿🇦 South Africa vs New Zealand 🇳🇿</h3><p class="muted">Sample fixture</p></div>
+ </div>
+</section>
+
+<section id="favorites" class="page">
+ <h2 class="section-title">❤️ Favorite Teams</h2>
+ <div class="cards">
+  <div class="card"><h3>🇮🇳 India</h3><button class="action" onclick="favorite('India')">Add Favorite</button></div>
+  <div class="card"><h3>🇦🇺 Australia</h3><button class="action" onclick="favorite('Australia')">Add Favorite</button></div>
+  <div class="card"><h3>🏴 England</h3><button class="action" onclick="favorite('England')">Add Favorite</button></div>
+ </div>
+ <div class="card"><h3>Your Favorites</h3><p id="favList">No teams selected yet.</p></div>
+</section>
+
 </div>
 
-<div id="all" class="card match">
- <h2>🏆 Match Center</h2>
- <p>India vs Australia</p>
- <p>Demo match information</p>
-</div>
-
-<div id="live" class="card" style="display:none">
- <h2>🔴 Live Matches</h2>
- <p>Live match information will appear here.</p>
-</div>
-
-<div id="upcoming" class="card" style="display:none">
- <h2>📅 Upcoming Matches</h2>
- <p>Upcoming match schedule will appear here.</p>
-</div>
-
-<div id="results" class="card" style="display:none">
- <h2>🏆 Match Results</h2>
- <p>Match results will appear here.</p>
-</div>
-
+<div class="modal" id="loginModal">
+ <div class="modal-box">
+  <button class="close" onclick="closeLogin()">Close</button>
+  <h2>👤 Welcome!</h2>
+  <input id="username" placeholder="Enter your name">
+  <button class="action" onclick="signIn()">Continue</button>
+  <p class="muted">Demo profile only. Secure account login is not connected yet.</p>
+  <p id="welcome"></p>
+ </div>
 </div>
 
 <footer>
-© 2026 Cricket Live Hub | All Rights Reserved
+ <h3 class="green">🏏 CRICKET SUPER APP</h3>
+ Cricket Scores • Matches • Updates
+ <p>© 2026 Cricket Super App</p>
 </footer>
 
 <script>
-function show(section){
- ['all','live','upcoming','results'].forEach(id=>{
-  document.getElementById(id).style.display =
-  id===section ? 'block':'none';
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+}
+function openLogin(){document.getElementById('loginModal').style.display='flex'}
+function closeLogin(){document.getElementById('loginModal').style.display='none'}
+function signIn(){
+ let name=document.getElementById('username').value.trim();
+ if(!name){alert('Enter your name');return}
+ document.getElementById('welcome').innerText='Welcome, '+name+'!';
+}
+let favorites=[];
+function favorite(team){
+ if(!favorites.includes(team))favorites.push(team);
+ document.getElementById('favList').innerText=favorites.join(', ');
+}
+function searchMatches(){
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.match-item').forEach(m=>{
+  m.style.display=m.innerText.toLowerCase().includes(q)?'block':'none';
  });
 }
 </script>
-
 </body>
 </html>
+
