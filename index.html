@@ -2,6 +2,184 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AYAN OTT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:white;font-family:Arial,sans-serif}
+header{height:70px;background:#101a2b;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:900;color:#19dc99}
+nav{display:flex;gap:23px;overflow:auto;background:#101a2b;padding:16px 5%;white-space:nowrap}
+nav button{background:none;color:#ddd;padding:5px}
+button{border:0;border-radius:7px;padding:11px 17px;cursor:pointer;font-weight:bold}
+nav button:hover,nav button.active{color:#19dc99}
+.hero{height:420px;padding:65px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#07101e 5%,#07101ecf 55%,transparent),url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400') center/cover}
+.hero h1{font-size:48px;margin:15px 0}
+.hero p{max-width:450px;color:#ddd;line-height:1.6}
+.green{background:#19dc99;color:#06140d}
+.grey{background:#263750;color:white}
+.wrap{max-width:1250px;margin:auto;padding:20px 5%}
+.heading{margin:32px 0 17px;font-size:22px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:17px}
+.card{background:#17243a;border-radius:10px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover{transform:scale(1.035)}
+.poster{height:210px;background-size:cover;background-position:center;background-color:#263750;display:flex;align-items:end;padding:12px;background-image:linear-gradient(transparent,#0008),var(--img)}
+.poster span{font-weight:bold}
+.info{padding:12px}
+.info p{font-size:12px;color:#aab7c9}
+.page{display:none}
+.page.active{display:block}
+input{width:100%;padding:14px;background:#182942;border:1px solid #354965;border-radius:8px;color:white;margin:12px 0}
+.video{background:#000;min-height:300px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;padding:20px}
+.panel{background:#17243a;padding:20px;border-radius:12px;margin:15px 0}
+footer{text-align:center;background:#101a2b;padding:30px;color:#aab5c6;margin-top:40px}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:20;align-items:center;justify-content:center;padding:20px}
+.modalbox{background:#182943;padding:25px;border-radius:12px;width:100%;max-width:400px}
+@media(max-width:600px){.hero{height:350px;padding:25px 20px}.hero h1{font-size:34px}.wrap{padding:15px}.poster{height:190px}header{padding:0 15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">AYAN OTT</div>
+ <button class="grey" onclick="login()">👤 Profile</button>
+</header>
+<nav id="nav">
+ <button class="active" onclick="go('home',this)">Home</button>
+ <button onclick="go('sports',this)">🏏 Sports</button>
+ <button onclick="go('movies',this)">🎬 Movies</button>
+ <button onclick="go('shows',this)">📺 TV Shows</button>
+ <button onclick="go('kids',this)">🧸 Kids</button>
+ <button onclick="go('live',this)">🔴 Live</button>
+ <button onclick="go('search',this)">🔍 Search</button>
+</nav>
+
+<section id="home" class="page active">
+ <div class="hero">
+  <div>
+   <span style="color:#19dc99">WELCOME TO AYAN OTT</span>
+   <h1>ENTERTAINMENT<br>UNLIMITED</h1>
+   <p>Movies, cartoons, cricket, sports and shows — explore your entertainment world.</p>
+   <button class="green" onclick="go('movies')">Explore Movies</button>
+   <button class="grey" onclick="go('sports')">Explore Sports</button>
+  </div>
+ </div>
+ <div class="wrap">
+  <h2 class="heading">🔥 Trending Now</h2>
+  <div class="row" id="trending"></div>
+  <h2 class="heading">🏏 Cricket & Sports</h2>
+  <div class="row" id="sportcards"></div>
+  <h2 class="heading">🎬 Popular Movies</h2>
+  <div class="row" id="moviecards"></div>
+  <h2 class="heading">🧸 Kids Zone</h2>
+  <div class="row" id="kidcards"></div>
+ </div>
+</section>
+
+<section id="sports" class="page"><div class="wrap">
+ <h2 class="heading">🏏 Sports & Cricket</h2>
+ <div class="row" id="sportsall"></div>
+ <div class="panel"><h3>🔴 Live Cricket</h3><p>Authorized live stream connection required.</p></div>
+</div></section>
+
+<section id="movies" class="page"><div class="wrap">
+ <h2 class="heading">🎬 Movies</h2>
+ <div class="row" id="moviesall"></div>
+</div></section>
+
+<section id="shows" class="page"><div class="wrap">
+ <h2 class="heading">📺 TV Shows & Series</h2>
+ <div class="row" id="showsall"></div>
+</div></section>
+
+<section id="kids" class="page"><div class="wrap">
+ <h2 class="heading">🧸 Kids Entertainment</h2>
+ <div class="row" id="kidsall"></div>
+</div></section>
+
+<section id="live" class="page"><div class="wrap">
+ <h2 class="heading">🔴 Live Channels</h2>
+ <div class="panel"><div class="video"><div><h2>📺 LIVE PLAYER</h2><p>Authorized channel stream required.</p></div></div></div>
+ <div class="panel"><h3>🏏 Cricket Live</h3><p>Live cricket stream connection required.</p></div>
+</div></section>
+
+<section id="search" class="page"><div class="wrap">
+ <h2 class="heading">🔍 Search Everything</h2>
+ <input id="query" placeholder="Search movies, shows, sports, cartoons..." oninput="searchItems()">
+ <div class="row" id="searchresults"></div>
+</div></section>
+
+<section id="player" class="page"><div class="wrap">
+ <button class="grey" onclick="go('home')">← Back</button>
+ <h2 id="playtitle">Watch</h2>
+ <div class="video" id="videobox"><div><h2>▶ VIDEO PLAYER</h2><p>Authorized video source required.</p></div></div>
+ <p id="playdesc"></p>
+</div></section>
+
+<div class="modal" id="modal"><div class="modalbox">
+ <button class="grey" onclick="document.getElementById('modal').style.display='none'">Close</button>
+ <h2>👤 AYAN OTT Profile</h2>
+ <input id="username" placeholder="Enter your name">
+ <button class="green" onclick="saveUser()">Continue</button>
+ <p id="welcome"></p>
+ <p style="color:#aaa;font-size:12px">Demo profile only. Secure account login is not connected.</p>
+</div></div>
+
+<footer><h2 class="logo">AYAN OTT</h2>Movies • Cricket • Cartoons • Shows<br><br>© 2026 AYAN OTT</footer>
+
+<script>
+const data=[
+ {name:"Cricket Live",cat:"sports",img:"photo-1531415074968-036ba1b575da",desc:"Cricket and match updates"},
+ {name:"Match Highlights",cat:"sports",img:"photo-1540747913346-19e32dc3e97e",desc:"Authorized highlights required"},
+ {name:"Football",cat:"sports",img:"photo-1522778119026-d647f0596c20",desc:"Sports entertainment"},
+ {name:"Movie Night",cat:"movies",img:"photo-1489599849927-2ee91cede3ba",desc:"Movie collection"},
+ {name:"Cinema World",cat:"movies",img:"photo-1440404653325-ab127d49abc1",desc:"Film collection"},
+ {name:"Adventure",cat:"movies",img:"photo-1518709268805-4e9042af9f23",desc:"Adventure films"},
+ {name:"Drama Series",cat:"shows",img:"photo-1485846234645-a62644f84728",desc:"TV and web series"},
+ {name:"Entertainment",cat:"shows",img:"photo-1522869635100-9f4c5e86aa37",desc:"Entertainment shows"},
+ {name:"Kids World",cat:"kids",img:"photo-1516627145497-ae6968895b74",desc:"Kids entertainment"},
+ {name:"Cartoon Time",cat:"kids",img:"photo-1503454537195-1dcabb73ffb9",desc:"Animated entertainment"},
+ {name:"Family Fun",cat:"kids",img:"photo-1476231682828-37e571bc172f",desc:"Family entertainment"}
+];
+function card(x){
+ return `<div class="card" onclick="play('${x.name}','${x.desc}')">
+ <div class="poster" style="--img:url('https://images.unsplash.com/${x.img}?w=500')"><span>${x.name}</span></div>
+ <div class="info"><b>${x.name}</b><p>${x.desc}</p></div></div>`;
+}
+function fill(id,cat){
+ document.getElementById(id).innerHTML=data.filter(x=>x.cat===cat).map(card).join('');
+}
+fill('trending','movies');fill('sportcards','sports');fill('moviecards','movies');fill('kidcards','kids');
+fill('sportsall','sports');fill('moviesall','movies');fill('showsall','shows');fill('kidsall','kids');
+function go(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ window.scrollTo(0,0);
+}
+function play(title,desc){
+ document.getElementById('playtitle').innerText=title;
+ document.getElementById('playdesc').innerText=desc;
+ go('player');
+}
+function searchItems(){
+ let q=document.getElementById('query').value.toLowerCase();
+ document.getElementById('searchresults').innerHTML=data.filter(x=>(x.name+x.cat+x.desc).toLowerCase().includes(q)).map(card).join('');
+}
+function login(){document.getElementById('modal').style.display='flex'}
+function saveUser(){
+ let n=document.getElementById('username').value.trim();
+ if(!n)return alert('Enter your name');
+ document.getElementById('welcome').innerText='Welcome '+n+'!';
+}
+</script>
+</body>
+</html>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cricket Max - Live Cricket</title>
