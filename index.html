@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Live Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090e18;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#111c30;padding:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap
+}
+.logo{font-size:25px;font-weight:bold;color:#16d98b}
+nav{padding:15px;background:#152238}
+nav button{
+ background:transparent;color:white;border:0;
+ padding:10px 15px;cursor:pointer;font-size:15px
+}
+nav button:hover{color:#16d98b}
+.container{max-width:1000px;margin:auto;padding:20px}
+h2{color:#16d98b}
+.card{
+ background:#17243a;padding:20px;
+ border-radius:12px;margin:18px 0
+}
+.live{color:#ff4545;font-weight:bold}
+.score{
+ display:flex;justify-content:space-around;
+ text-align:center;gap:10px;flex-wrap:wrap;
+ font-size:19px
+}
+.video{
+ background:#000;border-radius:12px;
+ min-height:280px;display:flex;
+ justify-content:center;align-items:center;
+ text-align:center;padding:20px
+}
+.video p{color:#aaa}
+.match{border-left:4px solid #16d98b}
+footer{text-align:center;padding:25px;color:#888}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🏏 CRICKET LIVE HUB</div>
+ <div>CRICKET • LIVE • SCORES</div>
+</header>
+
+<nav>
+ <button onclick="show('all')">All Matches</button>
+ <button onclick="show('live')">🔴 Live</button>
+ <button onclick="show('upcoming')">Upcoming</button>
+ <button onclick="show('results')">Results</button>
+</nav>
+
+<div class="container">
+
+<h2>Welcome to Cricket Live Hub</h2>
+<p>Your Cricket World in One Place!</p>
+
+<div class="card">
+ <h2>🔴 LIVE MATCH</h2>
+ <div class="score">
+  <div>
+   <h3>IND 🇮🇳</h3>
+   <h2>156/4</h2>
+   <p>18 Overs</p>
+  </div>
+  <h2>VS</h2>
+  <div>
+   <h3>AUS 🇦🇺</h3>
+   <h2>Yet to bat</h2>
+  </div>
+ </div>
+ <p style="text-align:center;color:#aaa">
+ Demo Score — Not a real-time score
+ </p>
+</div>
+
+<h2>🎥 Live Match Video</h2>
+<div class="video">
+ <div>
+  <h2>🏏 LIVE VIDEO PLAYER</h2>
+  <p>Official authorized match stream will appear here.</p>
+  <p>Stream setup required.</p>
+ </div>
+</div>
+
+<div id="all" class="card match">
+ <h2>🏆 Match Center</h2>
+ <p>India vs Australia</p>
+ <p>Demo match information</p>
+</div>
+
+<div id="live" class="card" style="display:none">
+ <h2>🔴 Live Matches</h2>
+ <p>Live match information will appear here.</p>
+</div>
+
+<div id="upcoming" class="card" style="display:none">
+ <h2>📅 Upcoming Matches</h2>
+ <p>Upcoming match schedule will appear here.</p>
+</div>
+
+<div id="results" class="card" style="display:none">
+ <h2>🏆 Match Results</h2>
+ <p>Match results will appear here.</p>
+</div>
+
+</div>
+
+<footer>
+© 2026 Cricket Live Hub | All Rights Reserved
+</footer>
+
+<script>
+function show(section){
+ ['all','live','upcoming','results'].forEach(id=>{
+  document.getElementById(id).style.display =
+  id===section ? 'block':'none';
+ });
+}
+</script>
+
+</body>
+</html>
