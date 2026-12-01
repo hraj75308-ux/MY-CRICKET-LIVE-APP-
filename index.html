@@ -152,5 +152,57 @@ function searchCards(){
   document.getElementById('searchResult').textContent=q?count+' result(s) found':'';
 }
 </script>
+  <!-- Live Score Section -->
+<div id="live-score-box" style="color: white; padding: 20px; background: #1a1a2e; border-radius: 10px; margin: 20px; font-family: sans-serif;">
+  <h3>⏳ Live Score Load Ho Raha Hai...</h3>
+</div>
+
+<script>
+  // Tumhara Cloudflare Worker ka URL
+  const WORKER_URL = "https://mycricketlive.hraj75308.workers.dev"; 
+
+  async function getLiveScore() {
+    try {
+      const res = await fetch(WORKER_URL);
+      const data = await res.json();
+      
+      let box = document.getElementById('live-score-box');
+      
+      if (data && data.data && data.data.length > 0) {
+        let html = '<h3>🏏 Live Match Center</h3>';
+        let liveMatchesFound = false;
+        
+        data.data.forEach(match => {
+          // Sirf live matches dikhane ke liye
+          if (match.matchStarted && !match.matchEnded) { 
+            liveMatchesFound = true;
+            html += `
+              <div style="border-bottom: 1px solid #444; padding: 10px 0; margin-bottom: 5px;">
+                <strong style="font-size: 16px;">${match.name}</strong><br>
+                <span style="color: #00ffcc; font-size: 14px;">${match.status}</span>
+              </div>
+            `;
+          }
+        });
+
+        if (!liveMatchesFound) {
+           html += '<p>Abhi koi live match nahi chal raha hai.</p>';
+        }
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = '<h3>Abhi koi match data available nahi hai.</h3>';
+      }
+    } catch (e) {
+      document.getElementById('live-score-box').innerHTML = '<h3>Error: Score load nahi ho paya.</h3>';
+      console.log("Error:", e);
+    }
+  }
+
+  // Page khulte hi score lao
+  getLiveScore();
+  
+  // Har 1 minute mein update karo
+  setInterval(getLiveScore, 60000); 
+</script>
 </body>
 </html>
