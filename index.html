@@ -126,7 +126,6 @@ footer{text-align:center;padding:25px;color:#9aa8c1;background:#101a32}
 </div>
 
 <script>
-  // Tumhara Cloudflare Worker ka URL
   const WORKER_URL = "https://mycricketlive.hraj75308.workers.dev"; 
 
   async function getLiveScore() {
@@ -138,81 +137,36 @@ footer{text-align:center;padding:25px;color:#9aa8c1;background:#101a32}
       
       if (data && data.data && data.data.length > 0) {
         let html = '<h3>🏏 Live Match Center</h3>';
-        let liveMatchesFound = false;
+        let hasLive = false;
         
         data.data.forEach(match => {
-          // Sirf live matches dikhane ke liye (jo start ho chuke hain aur end nahi hue)
           if (match.matchStarted && !match.matchEnded) { 
-            liveMatchesFound = true;
-            
-            // Score nikalne ka logic
-            let scoreText = "Score loading...";
-            if (match.score && match.score.length > 0) {
-              scoreText = match.score.map(s => `${s.inning}: ${s.r}/${s.w} (${s.o} ov)`).join(' | ');
-            }
-
+            hasLive = true;
             html += `
-              <div style="border-bottom: 1px solid #444; padding: 15px 0; margin-bottom: 10px;">
-                <strong style="font-size: 16px; color: #00ffcc;">${match.name}</strong><br>
-                <span style="font-size: 14px; color: #fff;">${scoreText}</span><br>
-                <span style="color: #ffaa00; font-size: 13px;">${match.status}</span>
+              <div style="border-bottom: 1px solid #444; padding: 12px 0;">
+                <strong style="font-size: 16px; color: #ffffff;">${match.name}</strong><br>
+                <span style="color: #00ffcc; font-size: 14px;">${match.status}</span>
               </div>
             `;
           }
         });
 
-        if (!liveMatchesFound) {
+        if (!hasLive) {
            html += '<p>Abhi koi live match nahi chal raha hai.</p>';
         }
         box.innerHTML = html;
       } else {
-        box.innerHTML = '<h3>Abhi koi match data available nahi hai.</h3>';
+        box.innerHTML = '<h3>API se data nahi aa raha.</h3>';
       }
     } catch (e) {
-      document.getElementById('live-score-box').innerHTML = '<h3>Error: Score load nahi ho paya.</h3>';
+      document.getElementById('live-score-box').innerHTML = '<h3>Error: API Connect nahi ho rahi.</h3>';
       console.log("Error:", e);
     }
   }
 
-  // Page khulte hi score lao
   getLiveScore();
   
-  // Har 1 minute mein update karo
-  setInterval(getLiveScore, 60000); 
-</script>
-   
-  <h2>📅 MATCH SCHEDULE</h2>
-  <div style="background:#142442;padding:15px;border-radius:12px">
-    <h3>Upcoming Matches</h3>
-    <p>Match schedule yahan dikhega.</p>
-  </div>
-</section>
+       
 
-<footer>
-  <h3>🏏 MY CRICKET LIVE</h3>
-  <p>Cricket • Movies • Shows • Kids • Entertainment</p>
-  <p>© 2026 MY CRICKET LIVE</p>
-</footer>
-
-<script>
-function openPlayer(name){
-  document.getElementById('playerTitle').textContent=name;
-  document.getElementById('live').scrollIntoView({behavior:'smooth'});
-}
-function searchCards(){
-  const q=document.getElementById('searchBox').value.toLowerCase();
-  let count=0;
-  document.querySelectorAll('.card').forEach(card=>{
-    const match=card.innerText.toLowerCase().includes(q);
-    card.style.display=match?'block':'none';
-    if(match)count++;
-  });
-  document.getElementById('searchResult').textContent=q?count+' result(s) found':'';
-}
-</script>
- 
-<script>
- 
-      
             
 
