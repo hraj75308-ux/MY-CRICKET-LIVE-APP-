@@ -31,6 +31,8 @@
         .data-box { background: #1a1a2e; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
         .match-item { border-bottom: 1px solid #444; padding: 15px 0; }
         .match-item:last-child { border-bottom: none; }
+        .squad-btn { margin-top:10px; padding:6px 12px; background:#36a9ff; color:#fff; border:none; border-radius:5px; cursor:pointer; font-size:13px; }
+        .squad-btn:hover { background: #0870e0; }
     </style>
 </head>
 <body>
@@ -82,24 +84,11 @@
         </div>
     </div>
 
-    <div class="section">
-        <h2 class="section-title">🎬 Movies</h2>
-        <div class="grid">
-            <div class="card" onclick="playMovie('dQw4w9WgXcQ')">
-                <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80" alt="Movie">
-                <div class="card-body"><h3>Action Movies</h3><p>Movie collection</p></div>
-            </div>
-            <div class="card" onclick="playMovie('dQw4w9WgXcQ')">
-                <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=500&q=80" alt="Movie">
-                <div class="card-body"><h3>Adventure Movies</h3><p>Movie collection</p></div>
-            </div>
-        </div>
-    </div>
-
     <script>
         const LIVE_WORKER_URL = "https://mycricketlive.hraj75308.workers.dev";
         const SCHEDULE_WORKER_URL = "https://mycricketlive.hraj75308.workers.dev?type=schedule";
 
+        // 1. Live Score Fetch
         async function getLiveScore() {
             try {
                 const res = await fetch(LIVE_WORKER_URL);
@@ -118,7 +107,14 @@
                         if (match.matchStarted && !match.matchEnded) { 
                             found = true;
                             let scoreInfo = match.score ? match.score.map(s => `<span style="color:#00ffcc;">${s.inning}: ${s.r}/${s.w} (${s.o} ov)</span>`).join(' | ') : "";
-                            html += `<div class="match-item"><strong>${match.name}</strong><br><p>${scoreInfo}</p><span style="color:#ffaa00; font-size:13px;">${match.status}</span></div>`;
+                            
+                            html += `
+                            <div class="match-item">
+                                <strong style="font-size: 16px; color: #fff;">${match.name}</strong><br>
+                                <p style="margin: 5px 0;">${scoreInfo}</p>
+                                <span style="color:#ffaa00; font-size:13px;">${match.status}</span><br>
+                                <button class="squad-btn" onclick="showSquad('${match.id}')">View Squad</button>
+                            </div>`;
                         }
                     });
                     box.innerHTML = found ? html : '<p>Abhi koi live match nahi hai.</p>';
@@ -126,6 +122,7 @@
             } catch (e) { document.getElementById('live-score-box').innerHTML = '<p>Error loading score.</p>'; }
         }
 
+        // 2. Upcoming Matches Fetch (India Time)
         async function getUpcomingMatches() {
             try {
                 const res = await fetch(SCHEDULE_WORKER_URL);
@@ -139,7 +136,11 @@
                     if (upcoming.length > 0) {
                         let html = '';
                         upcoming.slice(0, 5).forEach(match => {
-                            let date = new Date(match.dateTimeGMT).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+                            // India Time (IST) ka format
+                            let date = new Date(match.dateTimeGMT).toLocaleString('en-IN', { 
+                                timeZone: 'Asia/Kolkata', 
+                                day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' 
+                            });
                             html += `<div class="match-item"><strong>${match.name}</strong><br><span style="color:#00ffcc; font-size:13px;">🏟️ ${match.venue || 'TBD'}</span><br><span style="color:#ffaa00; font-size:13px;">⏰ ${date}</span></div>`;
                         });
                         box.innerHTML = html;
@@ -148,15 +149,44 @@
             } catch (e) { document.getElementById('schedule-box').innerHTML = '<p>Error loading schedule.</p>'; }
         }
 
+        // 3. Squad Fetch Function
+        async function showSquad(matchId) {
+            try {
+                const res = await fetch(`https://mycricketlive.hraj75308.workers.dev/?type=squad&id=${matchId}`);
+                const data = await res.json();
+                
+                if (data.status === "success" && data.data && data.data.length > 0) {
+                    let squadHtml = "<h3 style='color:#36a9ff; margin-top:0;'>Playing XI</h3>";
+                    data.data.forEach(team => {
+                        squadHtml += `<h4 style='color:#00ffcc; margin-top:15px; margin-bottom:5px;'>${team.teamName}</h4>`;
+                        team.players.forEach(player => {
+                            squadHtml += `<p style='margin:4px 0; font-size:14px; border-bottom:1px solid #333; padding-bottom:2px;'>👤 ${player.name}</p>`;
+                        });
+                    });
+                    
+                    // Popup Window
+                    const win = window.open("", "Squad", "width=400,height=600");
+                    win.document.write(`<body style="background:#1a1a2e; color:white; font-family:sans-serif; padding:20px;">${squadHtml}</body>`);
+                } else {
+                    alert("Squad data available nahi hai. Free API mein ye kabhi-kabhi nahi milta.");
+                }
+            } catch (e) {
+                console.log(e);
+                alert("Error loading squad.");
+            }
+        }
+
+        // 4. Movie Player Function
         function playMovie(videoId) {
             const player = document.getElementById('my-live-player');
             player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
             document.getElementById('video-player-section').scrollIntoView({behavior: 'smooth'});
         }
 
+        // Initialize
         getLiveScore();
         getUpcomingMatches();
-        setInterval(getLiveScore, 300000); 
+        setInterval(getLiveScore, 300000); // 5 min refresh
     </script>
 </body>
 </html>
