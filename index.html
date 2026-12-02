@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,22 +18,11 @@
         .section-title { margin-bottom: 15px; }
         .section { padding: 30px 5%; }
         
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        .card { background: #101d3d; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
-        .card:hover { transform: scale(1.02); }
-        .card img { width: 100%; height: 140px; object-fit: cover; }
-        .card-body { padding: 15px; }
-        .card h3 { margin: 0 0 5px; font-size: 16px; }
-        .card p { margin: 0; font-size: 13px; color: #ccc; }
-
-        .player-container { margin-top: 20px; background: #000; border-radius: 10px; overflow: hidden; position: relative; padding-bottom: 56.25%; height: 0; }
-        .player-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-        
         .data-box { background: #1a1a2e; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
         .match-item { border-bottom: 1px solid #444; padding: 15px 0; }
         .match-item:last-child { border-bottom: none; }
-        .squad-btn { margin-top:10px; padding:6px 12px; background:#36a9ff; color:#fff; border:none; border-radius:5px; cursor:pointer; font-size:13px; }
-        .squad-btn:hover { background: #0870e0; }
+        .team-score { color: #00ffcc; font-weight: bold; }
+        .match-status { color: #ffaa00; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -50,15 +40,7 @@
         <button class="profile-btn">Profile</button>
     </header>
 
-    <div class="section" style="padding-top: 20px;">
-        <div style="background: linear-gradient(90deg, #07152c, #102e63, #16204a); padding: 45px 28px; border-radius: 16px;">
-            <h3 style="color: #36a9ff; margin-top: 0;">YOUR ENTERTAINMENT HUB</h3>
-            <h1 style="margin: 10px 0;">Watch. Enjoy. Repeat.</h1>
-            <p style="margin-bottom: 25px;">Cricket, movies, shows and cartoons — all in one place.</p>
-            <button class="profile-btn" style="padding: 12px 24px; font-size: 16px;">Explore Now</button>
-        </div>
-    </div>
-
+    <!-- LIVE SCORE SECTION -->
     <div class="section" id="live-score-section">
         <h2 class="section-title">🏏 LIVE SCORE</h2>
         <div class="data-box" id="live-score-box">
@@ -66,6 +48,7 @@
         </div>
     </div>
 
+    <!-- UPCOMING MATCHES SECTION -->
     <div class="section" id="schedule-section">
         <h2 class="section-title">📅 UPCOMING MATCHES</h2>
         <div class="data-box" id="schedule-box">
@@ -73,117 +56,78 @@
         </div>
     </div>
 
-    <div class="section" id="video-player-section">
-        <h2 class="section-title">🔴 Live Video Player</h2>
-        <div class="data-box">
-            <h3>Cricket Live</h3>
-            <div class="player-container">
-                <iframe id="my-live-player" src="https://www.youtube.com/embed/live_stream?channel=UC_VIDEO_CHANNEL_ID" allowfullscreen></iframe>
-            </div>
-            <p style="font-size: 12px; color: #888; margin-top: 10px;">Authorized video link add karne par yahan video chalega.</p>
-        </div>
-    </div>
-
     <script>
         const LIVE_WORKER_URL = "https://mycricketlive.hraj75308.workers.dev";
         const SCHEDULE_WORKER_URL = "https://mycricketlive.hraj75308.workers.dev?type=schedule";
 
-        // 1. Live Score Fetch
+        // 1. Live Score Fetch (SportScore format)
         async function getLiveScore() {
             try {
                 const res = await fetch(LIVE_WORKER_URL);
                 const data = await res.json();
                 let box = document.getElementById('live-score-box');
                 
-                if (data.status === "failure") {
-                    box.innerHTML = '<p style="color:red;">API Blocked. Wait for 15 mins.</p>';
-                    return;
-                }
-
-                if (data && data.data && data.data.length > 0) {
+                if (data && data.matches && data.matches.length > 0) {
                     let html = '';
-                    let found = false;
-                    data.data.forEach(match => {
-                        if (match.matchStarted && !match.matchEnded) { 
-                            found = true;
-                            let scoreInfo = match.score ? match.score.map(s => `<span style="color:#00ffcc;">${s.inning}: ${s.r}/${s.w} (${s.o} ov)</span>`).join(' | ') : "";
-                            
+                    // SportScore data "matches" array mein aata hai
+                    data.matches.forEach(match => {
+                        if (match.status === "live") {
+                            let homeScore = match.home_score || "N/A";
+                            let awayScore = match.away_score || "N/A";
                             html += `
                             <div class="match-item">
-                                <strong style="font-size: 16px; color: #fff;">${match.name}</strong><br>
-                                <p style="margin: 5px 0;">${scoreInfo}</p>
-                                <span style="color:#ffaa00; font-size:13px;">${match.status}</span><br>
-                                <button class="squad-btn" onclick="showSquad('${match.id}')">View Squad</button>
+                                <strong style="font-size: 16px; color: #fff;">${match.home} vs ${match.away}</strong><br>
+                                <p style="margin: 5px 0;">
+                                    <span class="team-score">${match.home}: ${homeScore}</span> | 
+                                    <span class="team-score">${match.away}: ${awayScore}</span>
+                                </p>
+                                <span class="match-status">${match.status_text || match.status}</span>
                             </div>`;
                         }
                     });
-                    box.innerHTML = found ? html : '<p>Abhi koi live match nahi hai.</p>';
+                    box.innerHTML = html || '<p>Abhi koi live match nahi hai.</p>';
+                } else {
+                    box.innerHTML = '<p>Abhi koi live match nahi hai.</p>';
                 }
-            } catch (e) { document.getElementById('live-score-box').innerHTML = '<p>Error loading score.</p>'; }
+            } catch (e) { 
+                document.getElementById('live-score-box').innerHTML = '<p>Error loading score.</p>'; 
+                console.log(e);
+            }
         }
 
-        // 2. Upcoming Matches Fetch (India Time)
+        // 2. Upcoming Matches Fetch (SportScore format + India Time)
         async function getUpcomingMatches() {
             try {
                 const res = await fetch(SCHEDULE_WORKER_URL);
                 const data = await res.json();
                 let box = document.getElementById('schedule-box');
                 
-                if (data && data.data && data.data.length > 0) {
-                    let upcoming = data.data.filter(m => m.matchStarted === false);
-                    upcoming.sort((a, b) => new Date(a.dateTimeGMT) - new Date(b.dateTimeGMT));
-                    
-                    if (upcoming.length > 0) {
-                        let html = '';
-                        upcoming.slice(0, 5).forEach(match => {
-                            // India Time (IST) ka format
-                            let date = new Date(match.dateTimeGMT).toLocaleString('en-IN', { 
+                if (data && data.matches && data.matches.length > 0) {
+                    let html = '';
+                    data.matches.forEach(match => {
+                        if (match.status === "scheduled" || match.status === "not_started") {
+                            // India Time (IST) format
+                            let matchDate = new Date(match.time).toLocaleString('en-IN', { 
                                 timeZone: 'Asia/Kolkata', 
                                 day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' 
                             });
-                            html += `<div class="match-item"><strong>${match.name}</strong><br><span style="color:#00ffcc; font-size:13px;">🏟️ ${match.venue || 'TBD'}</span><br><span style="color:#ffaa00; font-size:13px;">⏰ ${date}</span></div>`;
-                        });
-                        box.innerHTML = html;
-                    } else { box.innerHTML = '<p>No upcoming matches.</p>'; }
-                }
-            } catch (e) { document.getElementById('schedule-box').innerHTML = '<p>Error loading schedule.</p>'; }
-        }
-
-        // 3. Squad Fetch Function
-        async function showSquad(matchId) {
-            try {
-                const res = await fetch(`https://mycricketlive.hraj75308.workers.dev/?type=squad&id=${matchId}`);
-                const data = await res.json();
-                
-                if (data.status === "success" && data.data && data.data.length > 0) {
-                    let squadHtml = "<h3 style='color:#36a9ff; margin-top:0;'>Playing XI</h3>";
-                    data.data.forEach(team => {
-                        squadHtml += `<h4 style='color:#00ffcc; margin-top:15px; margin-bottom:5px;'>${team.teamName}</h4>`;
-                        team.players.forEach(player => {
-                            squadHtml += `<p style='margin:4px 0; font-size:14px; border-bottom:1px solid #333; padding-bottom:2px;'>👤 ${player.name}</p>`;
-                        });
+                            
+                            html += `
+                            <div class="match-item">
+                                <strong style="font-size: 15px; color: #fff;">${match.home} vs ${match.away}</strong><br>
+                                <span style="color:#00ffcc; font-size:13px;">🏆 ${match.competition || 'Tournament'}</span><br>
+                                <span style="color:#ffaa00; font-size:13px;">⏰ ${matchDate}</span>
+                            </div>`;
+                        }
                     });
-                    
-                    // Popup Window
-                    const win = window.open("", "Squad", "width=400,height=600");
-                    win.document.write(`<body style="background:#1a1a2e; color:white; font-family:sans-serif; padding:20px;">${squadHtml}</body>`);
-                } else {
-                    alert("Squad data available nahi hai. Free API mein ye kabhi-kabhi nahi milta.");
+                    box.innerHTML = html || '<p>No upcoming matches.</p>';
                 }
-            } catch (e) {
+            } catch (e) { 
+                document.getElementById('schedule-box').innerHTML = '<p>Error loading schedule.</p>'; 
                 console.log(e);
-                alert("Error loading squad.");
             }
         }
 
-        // 4. Movie Player Function
-        function playMovie(videoId) {
-            const player = document.getElementById('my-live-player');
-            player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-            document.getElementById('video-player-section').scrollIntoView({behavior: 'smooth'});
-        }
-
-        // Initialize
         getLiveScore();
         getUpcomingMatches();
         setInterval(getLiveScore, 300000); // 5 min refresh
