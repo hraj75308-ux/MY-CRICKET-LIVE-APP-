@@ -2,7 +2,7 @@
   const LIVE_WORKER_URL = "https://mycricketlive.hraj75308.workers.dev";
   const SCHEDULE_WORKER_URL = "https://mycricketlive.hraj75308.workers.dev?type=schedule";
 
-  // 1. Live Score Fetch
+  // 1. Live Score Fetch (Jo bhi live match hoga, dikhega)
   async function getLiveScore() {
     try {
       const res = await fetch(LIVE_WORKER_URL);
@@ -17,16 +17,21 @@
       if (data && data.data && data.data.length > 0) {
         let html = '';
         let found = false;
-        const now = new Date();
         
         data.data.forEach(match => {
-          // Time ka logic: Match aaj ya kal shuru hua ho aur abhi end na hua ho
-          const matchDate = new Date(match.dateTimeGMT);
-          
+          // Har us match ko dikhao jo start ho chuka hai aur end nahi hua
           if (match.matchStarted && !match.matchEnded) { 
             found = true;
-            let scoreInfo = match.score ? match.score.map(s => `<span style="color:#00ffcc;">${s.inning}: ${s.r}/${s.w}</span>`).join(' | ') : "";
-            html += `<div class="match-item"><strong>${match.name}</strong><br><p>${scoreInfo}</p><span style="color:#ffaa00; font-size:13px;">${match.status}</span></div>`;
+            // Score nikalne ka logic
+            let scoreInfo = match.score ? match.score.map(s => `<span style="color:#00ffcc;">${s.inning}: ${s.r}/${s.w} (${s.o} ov)</span>`).join(' | ') : "";
+            
+            html += `
+              <div class="match-item" style="border-bottom: 1px solid #444; padding: 15px 0;">
+                <strong style="font-size: 16px; color: #fff;">${match.name}</strong><br>
+                <p style="margin: 5px 0;">${scoreInfo}</p>
+                <span style="color:#ffaa00; font-size:13px;">${match.status}</span>
+              </div>
+            `;
           }
         });
         box.innerHTML = found ? html : '<p>Abhi koi live match nahi hai.</p>';
@@ -42,14 +47,23 @@
       let box = document.getElementById('schedule-box');
       
       if (data && data.data && data.data.length > 0) {
+        // Sirf future matches filter karo
         let upcoming = data.data.filter(m => m.matchStarted === false);
+        
+        // Date ke hisaab se sort karo
         upcoming.sort((a, b) => new Date(a.dateTimeGMT) - new Date(b.dateTimeGMT));
         
         if (upcoming.length > 0) {
           let html = '';
           upcoming.slice(0, 5).forEach(match => {
             let date = new Date(match.dateTimeGMT).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
-            html += `<div class="match-item"><strong>${match.name}</strong><br><span style="color:#00ffcc; font-size:13px;">🏟️ ${match.venue || 'TBD'}</span><br><span style="color:#ffaa00; font-size:13px;">⏰ ${date}</span></div>`;
+            html += `
+              <div class="match-item" style="border-bottom: 1px solid #444; padding: 12px 0;">
+                <strong style="font-size: 15px; color: #fff;">${match.name}</strong><br>
+                <span style="color:#00ffcc; font-size:13px;">🏟️ ${match.venue || 'TBD'}</span><br>
+                <span style="color:#ffaa00; font-size:13px;">⏰ ${date}</span>
+              </div>
+            `;
           });
           box.innerHTML = html;
         } else { box.innerHTML = '<p>No upcoming matches.</p>'; }
@@ -60,5 +74,5 @@
   // Initialize
   getLiveScore();
   getUpcomingMatches();
-  setInterval(getLiveScore, 300000); // 5 min
+  setInterval(getLiveScore, 300000); // 5 min mein refresh
 </script>
